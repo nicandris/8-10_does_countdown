@@ -83,6 +83,9 @@ if __name__ == '__main__':
         numbers = [int(input("Enter number: ")) for _ in range(6)]
         target = int(input("Enter the result: "))
 
+    if not numbers or min(numbers) < 1:  # 0 divides by zero, no numbers has no answer
+        sys.exit('Need at least one number and a target; numbers must be 1 or more.')
+
     t0 = time.perf_counter()
     value, steps = solve(numbers, target)
     output = report(numbers, target, value, steps, time.perf_counter() - t0)
