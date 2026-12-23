@@ -1,6 +1,9 @@
 """Tests for the Countdown solver: python3 test_solver.py (or pytest)."""
 import json
 import pathlib
+import subprocess
+import sys
+import tempfile
 import time
 
 from script import solve
@@ -153,6 +156,14 @@ def test_the_game_table_is_not_taken_on_trust():
         assert min(abs(v - target) for v in reachable) == abs(closest - target), (
             f"{numbers} -> {target}: {closest} is not the closest reachable value"
         )
+
+
+def test_command_line_rejects_bad_numbers():
+    script = str(pathlib.Path(__file__).parent / 'script.py')
+    with tempfile.TemporaryDirectory() as tmp:  # logfile.txt lands in the working directory
+        for args in (['0', '5', '10'], ['952'], ['-3', '5', '10']):
+            run = subprocess.run([sys.executable, script, *args], cwd=tmp, capture_output=True, text=True)
+            assert run.returncode == 1 and run.stderr.startswith('Need at least'), (args, run.stderr)
 
 
 def test_finishes_fast_even_with_no_solution():
